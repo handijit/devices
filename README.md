@@ -26,7 +26,7 @@ reader and relay fallback, and the plate in a camera's file name.
   texts are Turkish defaults that a program overrides (`texts`).
 - **Extracted from Stok Takip Programı's device core** (`platform/devices`), and fixed where
   the extraction and the move to `@handijitcom` found bugs (see the CHANGELOG).
-- **338 tests, 100 % coverage** of statements, branches, functions and lines.
+- **339 tests, 100 % coverage** of statements, branches, functions and lines.
 - **Size**: 13.85 kB gzip for the pure entry (unminified ESM, comments and Turkish texts
   included), 5.17 kB for `browser`, 2.76 kB for `react`; a program's bundler keeps only what it
   imports.
@@ -580,7 +580,7 @@ the browser entry reaches the pure one only through `@handijitcom/devices` and c
 the react entry reaches both only through their published names). CI runs the gate on Node 24
 (the engines floor) and 26 (the Active LTS).
 
-The 338 tests run in Node and, for the keyboard listener, the DOM checks and the hooks, in
+The 339 tests run in Node and, for the keyboard listener, the DOM checks and the hooks, in
 jsdom with Testing Library; coverage must stay at 100 %. Each module has its own test file,
 `index.test.ts` pins each entry's exports, `types.test.ts` the type surface,
 `regression.test.ts` and `regression.dom.test.ts` the fixed bugs and `readme.dom.test.tsx` the

@@ -30,7 +30,7 @@ type SerialLinesHookOptions = {
 /** The connection's state. */
 type SerialLinesState = {
   status: SerialLinesStatus;
-  /** Why it failed or stopped, when it did. */
+  /** Why it failed or stopped, when it did (the error of an `onError` that threw included). */
   error: unknown;
 };
 
@@ -100,7 +100,12 @@ const useSerialLines = ({
       (connection) => {
         if (connection === null || !isLive) return;
         update("open", lastError);
-        void connection.closed.then(() => update("closed", lastError));
+        // An onError that threw stopped the reading: the port is closed, and its error is the
+        // state's, not an unhandled rejection.
+        void connection.closed.then(
+          () => update("closed", lastError),
+          (error: unknown) => update("closed", error)
+        );
       },
       (error: unknown) => {
         if (!isLive) return;
@@ -111,7 +116,8 @@ const useSerialLines = ({
     return () => {
       isLive = false;
       closing.current = opened.then(
-        (connection) => connection?.close(),
+        // A close that rejects repeats the error `closed` already put in the state.
+        (connection) => connection?.close().catch(() => undefined),
         () => undefined
       );
     };

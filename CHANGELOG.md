@@ -54,6 +54,10 @@ lists them.
   A throwing `onLine` whose `onError` also threw was reported to `onError` a second time as
   `READ_FAILED`; only a failure of the device is `READ_FAILED` now.
 
+- `useSerialLines` stayed `open` when the program's `onError` threw, and the rejected `closed`
+  went unhandled (an unhandled promise rejection, again on unmount). The hook now says `closed`
+  with that error in `error`, and nothing is left unhandled.
+
 ### Removed
 
 - `scanCandidates`' check for a repair equal to the scanned code: a repair always differs from
