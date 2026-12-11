@@ -1,0 +1,52 @@
+import typescript from "@rollup/plugin-typescript";
+import { dts } from "rollup-plugin-dts";
+
+// One build per entry and no chunks shared between them (section 21). The browser entry imports
+// the pure one, and the react entry both, by the package's own name: a page that uses all three
+// loads one scanner claim count and one DeviceError class.
+const ENTRIES = [
+  { name: "index", input: "./lib/index.ts", isClient: false },
+  { name: "browser", input: "./lib/browser.ts", isClient: false },
+  // Hooks: client modules for React Server Components bundlers.
+  { name: "react", input: "./lib/react.ts", isClient: true },
+];
+
+// The optional peer and the package's own entry names are never bundled.
+const external = [/^react($|\/)/, /^react-dom($|\/)/, /^@handijitcom\//];
+
+// TypeScript alone downlevels to the tsconfig target; no Babel anywhere.
+const ts = () =>
+  typescript({ tsconfig: "./tsconfig.json", noEmitOnError: true });
+
+export default ENTRIES.flatMap(({ name, input, isClient }) => {
+  // Rollup drops module-level directives, so the boundary is written on the output files.
+  const banner = isClient ? '"use client";' : undefined;
+  return [
+    {
+      input,
+      external,
+      output: [
+        { file: `./build/${name}.mjs`, format: "es", sourcemap: true, banner },
+        {
+          file: `./build/${name}.cjs`,
+          format: "cjs",
+          exports: "named",
+          sourcemap: true,
+          banner,
+        },
+      ],
+      plugins: [ts()],
+    },
+    {
+      // One bundled declaration per entry, written twice: TypeScript reads the format of a
+      // declaration file from its extension, so the ESM entry needs a .d.mts next to the .d.ts.
+      input,
+      external,
+      output: [
+        { file: `./build/${name}.d.ts`, format: "es" },
+        { file: `./build/${name}.d.mts`, format: "es" },
+      ],
+      plugins: [dts({ tsconfig: "./tsconfig.json" })],
+    },
+  ];
+});

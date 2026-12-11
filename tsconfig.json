@@ -1,0 +1,17 @@
+{
+  "extends": "@handijitcom/config/tsconfig/library.json",
+  "compilerOptions": {
+    // Node 24 (the engines floor), Electron and every evergreen browser since 2022 run ES2022
+    // natively; nothing to downlevel.
+    "target": "ES2022",
+    // DOM supplies the keyboard event, element, stream and TextDecoder typings; the pure entry
+    // is kept off window and document by the ESLint layers.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // The browser and react entries import the others by their published names; those stay
+    // external in the build, and type checking reads them from source.
+    "paths": {
+      "@handijitcom/devices": ["./lib/index.ts"],
+      "@handijitcom/devices/browser": ["./lib/browser.ts"]
+    }
+  }
+}
