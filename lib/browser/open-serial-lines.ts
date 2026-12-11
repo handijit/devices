@@ -27,7 +27,10 @@ type SerialLinesOptions = {
 type SerialConnection = {
   /** Stops reading and closes the port; resolves once it is closed. */
   close: () => Promise<void>;
-  /** Resolves when reading has stopped for any reason (closed, device gone). */
+  /**
+   * Resolves when reading has stopped (closed, device gone); rejects with the error of an
+   * `onError` that threw, after the port was closed.
+   */
   readonly closed: Promise<void>;
 };
 
@@ -64,33 +67,43 @@ const openSerialLines = async (
   };
 
   const read = async (): Promise<void> => {
-    let previous: ReadableStream<Uint8Array> | null = null;
-    let isDone = false;
-    while (!isStopping && !isDone && port.readable !== null) {
-      const stream = port.readable;
-      // The same stream after an error would fail again at once: stop instead of spinning.
-      if (stream === previous) break;
-      previous = stream;
-      const current = stream.getReader();
-      reader = current;
-      try {
-        for (;;) {
-          const { value, done } = await current.read();
-          if (done) {
-            isDone = true;
-            break;
+    // A consumer's callback that throws (onError, or onLine and then onError) stops the reading
+    // and its error comes out of `closed`, never swallowed; the port is closed all the same.
+    try {
+      let previous: ReadableStream<Uint8Array> | null = null;
+      let isDone = false;
+      while (!isStopping && !isDone && port.readable !== null) {
+        const stream = port.readable;
+        // The same stream after an error would fail again at once: stop instead of spinning.
+        if (stream === previous) break;
+        previous = stream;
+        const current = stream.getReader();
+        reader = current;
+        try {
+          for (;;) {
+            let chunk: ReadableStreamReadResult<Uint8Array>;
+            try {
+              chunk = await current.read();
+            } catch (error) {
+              // Only the device's failure is READ_FAILED; a callback's error is not.
+              if (!isStopping) report(fail("READ_FAILED", words, error));
+              break;
+            }
+            if (chunk.done) {
+              isDone = true;
+              break;
+            }
+            deliver(lines.push(chunk.value));
           }
-          deliver(lines.push(value));
+        } finally {
+          current.releaseLock();
+          reader = null;
         }
-      } catch (error) {
-        if (!isStopping) report(fail("READ_FAILED", words, error));
-      } finally {
-        current.releaseLock();
-        reader = null;
       }
+      deliver(lines.flush());
+    } finally {
+      await port.close().catch(() => undefined);
     }
-    deliver(lines.flush());
-    await port.close().catch(() => undefined);
     if (!isStopping) report(fail("DISCONNECTED", words));
   };
 

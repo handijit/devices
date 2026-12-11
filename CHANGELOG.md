@@ -47,6 +47,13 @@ lists them.
   port's writer; it now rejects with a `DeviceError` `WRITE_FAILED` that keeps the `TypeError`
   as its `cause`, as its contract says.
 
+- `openSerialLines` (and so `openCallerId` and `useSerialLines`) left the port open when the
+  program's `onError` threw: the reading stopped half way, `closed` rejected and the port was
+  never closed, so it could not be opened again. The port is now closed whatever stopped the
+  reading, and the callback's error still comes out of `closed` (and `close()`), not swallowed.
+  A throwing `onLine` whose `onError` also threw was reported to `onError` a second time as
+  `READ_FAILED`; only a failure of the device is `READ_FAILED` now.
+
 ### Removed
 
 - `scanCandidates`' check for a repair equal to the scanned code: a repair always differs from

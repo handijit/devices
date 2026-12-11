@@ -64,7 +64,8 @@ const openCallerId = async (
       }, idleMs);
     },
   });
-  void connection.closed.then(clear);
+  // However reading stopped (a throwing onError included), no idle timer outlives it.
+  void connection.closed.then(clear, clear);
   if (init !== null) {
     await writeSerial(port, init, { texts: options.texts }).catch(
       (error: unknown) => onError?.(error)
