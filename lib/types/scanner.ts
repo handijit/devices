@@ -31,6 +31,8 @@ type KeyInput = {
    * when an autofill suggestion is picked, and such a press must not throw.
    */
   key: string | undefined;
+  /** `KeyboardEvent.code`: finds a scanner's Ctrl+] under a layout that names the key otherwise. */
+  code?: string;
   timeStamp: number;
   ctrlKey?: boolean;
   metaKey?: boolean;

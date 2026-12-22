@@ -73,6 +73,7 @@ const listenForScans = ({
     const at = event.timeStamp;
     const verdict = detector.key({
       key: event.key,
+      code: event.code,
       timeStamp: at,
       ctrlKey: event.ctrlKey,
       metaKey: event.metaKey,

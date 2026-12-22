@@ -195,4 +195,36 @@ describe("ScanDetector", () => {
     detector.reset();
     expect(detector.pending).toBe(0);
   });
+
+  test("should read the Ctrl+] of a data matrix as its group separator", () => {
+    const detector = new ScanDetector(OPTIONS);
+    const verdicts = feed(detector, [
+      ...burst("21A1", { suffix: null }),
+      { key: "Control", timeStamp: 18, ctrlKey: true },
+      { key: "]", timeStamp: 20, ctrlKey: true },
+      ...burst("10B2", { start: 25 }),
+    ]);
+    expect(verdicts.slice(4, 6)).toEqual([
+      { scan: null, isBurst: true },
+      { scan: null, isBurst: true },
+    ]);
+    expect(verdicts.at(-1)?.scan?.code).toBe("21A1\u001D10B2");
+  });
+
+  test("should take a person's Ctrl+] as a shortcut, before a burst and after it paused", () => {
+    const detector = new ScanDetector(OPTIONS);
+    expect(detector.key({ key: "]", timeStamp: 0, ctrlKey: true })).toEqual({
+      scan: null,
+      isBurst: false,
+    });
+    expect(detector.pending).toBe(0);
+    feed(detector, burst("KRT1", { start: 100, suffix: null }));
+    expect(
+      detector.key({ key: "Control", timeStamp: 500, ctrlKey: true })
+    ).toMatchObject({ scan: { code: "KRT1", suffix: "none" }, isBurst: false });
+    feed(detector, burst("KRT1", { start: 1000, suffix: null }));
+    expect(
+      detector.key({ key: "]", timeStamp: 900, ctrlKey: true }).isBurst
+    ).toBe(false);
+  });
 });

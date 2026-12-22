@@ -1,8 +1,14 @@
 import {
+  GROUP_SEPARATOR,
   PASSIVE_KEYS,
   SUFFIX_GAP_FACTOR,
 } from "../constants/scanner.constants";
-import { isCharacterKey, isShortcut } from "../helpers/key.helper";
+import {
+  isBareControl,
+  isCharacterKey,
+  isGroupSeparator,
+  isShortcut,
+} from "../helpers/key.helper";
 import type {
   KeyInput,
   KeyVerdict,
@@ -79,8 +85,27 @@ class ScanDetector {
     return scan;
   }
 
+  /** Whether a key pressed now still belongs to the burst. */
+  private isRunning(now: number): boolean {
+    const last = this.times[this.times.length - 1];
+    return (
+      last !== undefined &&
+      now >= last &&
+      now - last <= this.options.maxInterKeyMs
+    );
+  }
+
   /** Reads one key press. */
   key(input: KeyInput): KeyVerdict {
+    // Only inside a burst: pressed by a person, Ctrl and Ctrl+] are no part of a code.
+    if (this.isRunning(input.timeStamp)) {
+      if (isBareControl(input)) return { scan: null, isBurst: true };
+      if (isGroupSeparator(input)) {
+        this.characters.push(GROUP_SEPARATOR);
+        this.times.push(input.timeStamp);
+        return { scan: null, isBurst: true };
+      }
+    }
     if (isShortcut(input)) {
       // A burst that had already paused is a finished scan, whatever key follows it.
       const scan = this.flush(input.timeStamp);

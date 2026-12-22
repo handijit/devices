@@ -483,7 +483,8 @@ Every user-facing default is Turkish and lives in `DEVICES_TEXTS`. Pass `texts` 
 - **A scan** is a burst of at least `minLength` characters, each within `maxInterKeyMs` of the
   one before, ended by Enter or Tab within twice that gap, or (suffix `any`) by a pause longer
   than `maxInterKeyMs`. Shift, Caps Lock and dead keys between characters are ignored; AltGr
-  (Ctrl+Alt) types a character; a shortcut (Ctrl, Cmd), a composition or any other key ends the
+  (Ctrl+Alt) types a character, and Ctrl+] within a burst is the group separator (`\u001D`) of a
+  GS1 data matrix; any other shortcut (Ctrl, Cmd), a composition or any other key ends the
   burst, and a burst that had already paused is reported as a scan.
 - **The listener** reports a pause-ended scan from a timer `3 × maxInterKeyMs + 10` ms after the
   last key, or earlier when the next key arrives, in a text field or not. The first character of a burst cannot be told

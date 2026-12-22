@@ -8,6 +8,9 @@ const PASSIVE_KEYS: ReadonlySet<string> = new Set([
   "Unidentified",
 ]);
 
+/** Ends a variable-length field of a GS1 code (a data matrix's batch or serial number). */
+const GROUP_SEPARATOR = "\u001D";
+
 /** Some scanners pause a little before the suffix: this many gaps is still the same scan. */
 const SUFFIX_GAP_FACTOR = 2;
 
@@ -18,6 +21,7 @@ const SUFFIX_SETTINGS: readonly ScanSuffixSetting[] = ["enter", "tab", "any"];
 const DEFAULT_ENTRY_MIN_LENGTH = 3;
 
 export {
+  GROUP_SEPARATOR,
   DEFAULT_ENTRY_MIN_LENGTH,
   PASSIVE_KEYS,
   SUFFIX_GAP_FACTOR,

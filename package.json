@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/devices",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Devices for Han Dijit desktop programs, without native modules: keyboard-wedge barcode scanner detection, the scanner claim, scanned-or-typed entry, keyboard layout repair (Turkish Q vs US), a scanner test that says what is wrong with the set-up, Web Serial line reading with a scale weight parser, a V.253 caller ID modem, memory scanner dumps and files, instrument readings routed to a field, relay cards, the turnstile driver interface and a camera plate reader; pure, browser and React entries.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",

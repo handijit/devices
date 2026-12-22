@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+### Added
+
+- A GS1 data matrix read by a keyboard scanner keeps its group separators: the Ctrl+] a scanner
+  types for one is part of the burst (`\u001D` in the code), also under a layout that names the key
+  otherwise (`KeyInput.code`). It used to end the burst, and the first part of the code was lost.
+
 ## [1.0.0] - 2026-12-12
 
 First release under the `@handijitcom` scope: previously `@handijit/devices` 0.2.2, unpublished;
