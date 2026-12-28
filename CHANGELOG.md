@@ -6,6 +6,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-28
+
+### Fixed
+
+- A scan made the moment a screen shows is no longer lost: `useBarcodeScanner` (and so
+  `useGlobalScan` and `useScannerTest`) and `useMeasurementInput` start listening before the
+  screen is painted, not a moment after it. `useScanClaim` takes the scanner at the same point, so
+  a global scan cannot act on a scan meant for the screen that just opened.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

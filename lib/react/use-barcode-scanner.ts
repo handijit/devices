@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { listenForScans } from "@handijitcom/devices/browser";
 import type {
@@ -15,8 +15,9 @@ type BarcodeScannerOptions = Omit<ScanListenerOptions, "target" | "onScan"> & {
 
 /**
  * Listens to the whole window for a scanner's bursts while mounted and enabled, and reports
- * each scan (`listenForScans`). `onScan` may change on every render; the listener is set up
- * again only when an option changes.
+ * each scan (`listenForScans`). It listens before the screen is painted, so a scan made the
+ * moment the screen shows is not lost. `onScan` may change on every render; the listener is set
+ * up again only when an option changes.
  */
 const useBarcodeScanner = ({
   onScan,
@@ -27,11 +28,11 @@ const useBarcodeScanner = ({
   isEnabled = true,
 }: BarcodeScannerOptions): void => {
   const handler = useRef(onScan);
-  useEffect(() => {
+  useLayoutEffect(() => {
     handler.current = onScan;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEnabled) return undefined;
     return listenForScans({
       onScan: (scan) => handler.current(scan),

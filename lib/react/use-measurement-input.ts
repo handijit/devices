@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { claimScanner, routeMeasurements } from "@handijitcom/devices/browser";
 import type {
@@ -19,8 +19,8 @@ type MeasurementInputOptions<Target> = Omit<
 /**
  * Routes an instrument's readings to the selected field while mounted and enabled
  * (`routeMeasurements`), and holds the scanner claim meanwhile so the global scan stays out.
- * `select` and the handlers may change on every render; the listener is set up again only when
- * an option changes.
+ * Both start before the screen is painted. `select` and the handlers may change on every render;
+ * the listener is set up again only when an option changes.
  */
 const useMeasurementInput = <Target>({
   select,
@@ -35,11 +35,11 @@ const useMeasurementInput = <Target>({
   isEnabled = true,
 }: MeasurementInputOptions<Target>): void => {
   const handlers = useRef({ select, onMeasurement, onUnrouted, onUnreadable });
-  useEffect(() => {
+  useLayoutEffect(() => {
     handlers.current = { select, onMeasurement, onUnrouted, onUnreadable };
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isEnabled) return undefined;
     const release = claimScanner();
     const stop = routeMeasurements<Target>({
