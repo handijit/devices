@@ -125,6 +125,120 @@ describe("listenForScans", () => {
     stop();
   });
 
+  /** A choice as a page draws it: typing opens its list, Escape closes it and shows the value. */
+  const mountChoice = (
+    value: string,
+    { answersEscape = true, ...attributes }: Record<string, unknown> = {}
+  ) => {
+    const box = mount("input", {
+      role: "combobox",
+      "aria-expanded": "false",
+      ...(attributes as Record<string, string>),
+    });
+    box.value = value;
+    const heard: string[] = [];
+    box.addEventListener("input", () => heard.push(box.value));
+    box.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        heard.push("Escape");
+        if (answersEscape) box.value = value;
+        box.setAttribute("aria-expanded", "false");
+      } else if (event.key.length === 1) {
+        // The first letter takes the place of the value, as in a selected text.
+        const isOpen = box.getAttribute("aria-expanded") === "true";
+        box.value = isOpen ? box.value + event.key : event.key;
+        if (attributes["data-list"] !== "none")
+          box.setAttribute("aria-expanded", "true");
+      }
+    });
+    return { box, heard };
+  };
+
+  test("should give the screen a code read into a choice, and the choice what it held", () => {
+    const stop = listen({ scope: "screen" });
+    const { box, heard } = mountChoice("Bahar Anaokulu");
+    const events = type(box, "KRT1");
+    expect(scans).toEqual([
+      expect.objectContaining({ code: "KRT1", target: "choice" }),
+    ]);
+    expect(box.value).toBe("Bahar Anaokulu");
+    expect(heard).toEqual(["Escape"]);
+    // The reader's Enter chooses nothing; the keys before it are typed as anybody's.
+    expect(events.map((event) => event.defaultPrevented)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(reached.at(-1)).toBe("Escape");
+    // The next code is read as the first one.
+    type(box, "KRT2", { start: 1000 });
+    expect(scans.map((scan) => scan.code)).toEqual(["KRT1", "KRT2"]);
+    expect(box.value).toBe("Bahar Anaokulu");
+    stop();
+  });
+
+  test("should write the text back where Escape does not, without one when no list is open", () => {
+    const stop = listen({ scope: "screen" });
+    const open = mountChoice("Bahar", { answersEscape: false });
+    type(open.box, "KRT1");
+    expect(open.heard).toEqual(["Escape", "Bahar"]);
+    const closed = mountChoice("Kira", { "data-list": "none" });
+    type(closed.box, "KRT2", { start: 1000 });
+    expect(closed.heard).toEqual(["Kira"]);
+    expect([open.box.value, closed.box.value]).toEqual(["Bahar", "Kira"]);
+    stop();
+  });
+
+  test("should remember the choice a burst reached in its middle", () => {
+    const stop = listen({ scope: "screen" });
+    const { box } = mountChoice("Bahar");
+    type(mount("div"), "KR", { suffix: null });
+    type(box, "T1", { start: 10 });
+    expect(scans.map((scan) => scan.code)).toEqual(["KRT1"]);
+    expect(box.value).toBe("Bahar");
+    stop();
+  });
+
+  test("should leave what a person types into a choice, also a fast one", () => {
+    const stop = listen({ scope: "screen" });
+    const { box } = mountChoice("Bahar");
+    type(box, "ayse", { suffix: null });
+    vi.runAllTimers();
+    type(box, "li", { start: 1000, gap: 200 });
+    expect(scans).toEqual([]);
+    expect(box.value).toBe("ayseli");
+    stop();
+  });
+
+  test("should leave a code to a search box and to a choice that takes codes", () => {
+    const stop = listen({ scope: "screen" });
+    const search = mountChoice("", { type: "search" });
+    const line = mountChoice("");
+    const lines = mount("div", { "data-takes-codes": "" });
+    lines.append(line.box);
+    type(search.box, "KRT1");
+    type(line.box, "KRT2", { start: 1000 });
+    type(mount("textarea"), "KRT3", { start: 2000 });
+    expect(scans).toEqual([]);
+    expect([search.box.value, line.box.value]).toEqual(["KRT1", "KRT2"]);
+    stop();
+  });
+
+  test("should read a scan field with scope screen, and no choice with the others", () => {
+    const stop = listen({ scope: "screen" });
+    type(mount("input", { "data-scan-field": "" }), "KRT1");
+    expect(scans).toEqual([
+      expect.objectContaining({ code: "KRT1", target: "scan-field" }),
+    ]);
+    stop();
+    const stopOther = listen({ scope: "scan-fields" });
+    type(mountChoice("Bahar").box, "KRT2", { start: 1000 });
+    expect(scans).toHaveLength(1);
+    stopOther();
+  });
+
   test("should give a pause-ended scan the place it was typed into", () => {
     const stop = listen({ scope: "scan-fields" });
     const field = mount("input", { "data-scan-field": "" });

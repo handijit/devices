@@ -26,6 +26,7 @@ import requestSerialPort from "./browser/request-serial-port";
 import type { RequestPortOptions } from "./browser/request-serial-port";
 import routeMeasurements from "./browser/route-measurements";
 import type { MeasurementRouteOptions } from "./browser/route-measurements";
+import { TAKES_CODES_ATTRIBUTE } from "./browser/choice-box";
 import SCAN_FIELD_ATTRIBUTE from "./browser/scan-field-attribute";
 import type {
   SerialHost,
@@ -54,6 +55,7 @@ export {
   requestSerialPort,
   routeMeasurements,
   SCAN_FIELD_ATTRIBUTE,
+  TAKES_CODES_ATTRIBUTE,
   writeSerial,
 };
 export type {

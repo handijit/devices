@@ -42,6 +42,7 @@ const PURE_EXPORTS = [
 
 const BROWSER_EXPORTS = [
   "SCAN_FIELD_ATTRIBUTE",
+  "TAKES_CODES_ATTRIBUTE",
   "claimScanner",
   "createKeyboardRelayTurnstile",
   "getSerial",

@@ -147,7 +147,7 @@ describe("type surface", () => {
     ).returns.toEqualTypeOf<TurnstileDriver>();
     expectTypeOf<KeyboardRelayTurnstileOptions>().toHaveProperty("holdMs");
     expectTypeOf<ScanEvent["target"]>().toEqualTypeOf<
-      "outside" | "scan-field"
+      "outside" | "scan-field" | "choice"
     >();
     expectTypeOf<SerialTexts>().toHaveProperty("disconnected").toBeString();
   });

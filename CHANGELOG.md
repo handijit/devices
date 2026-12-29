@@ -6,6 +6,16 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- `scope: "screen"` for `listenForScans`, `useBarcodeScanner` and `useMeasurementInput`: a screen that
+  reads codes also gets the one read while the keyboard is in a typed-in choice (`role="combobox"`).
+  The code used to replace the choice's text and was lost. The choice gets back what it held, its
+  option included, and the scan's `target` is `choice`. A search box and a choice inside
+  `data-takes-codes` (`TAKES_CODES_ATTRIBUTE`) keep the code. `outside` and `scan-fields` are as before.
+
 ## [1.1.1] - 2026-12-28
 
 ### Fixed
